@@ -249,7 +249,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn contract_fetches_schedule_and_calendar_from_stub() {
+    async fn contract_fetches_schedule_from_stub() {
         let base = spawn_stub(
             "200 OK",
             "text/html",

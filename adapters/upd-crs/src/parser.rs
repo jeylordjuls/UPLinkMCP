@@ -70,7 +70,7 @@ fn decode_entities(s: &str) -> String {
         .replace("&quot;", "\"")
         .replace("&#39;", "'")
         .replace("&#039;", "'");
-    // Decode simple decimal numeric character references like `&#160;`.
+    // Decode decimal and hex numeric character references.
     while let Some(start) = out.find("&#") {
         let rest = &out[start + 2..];
         let Some(end) = rest.find(';') else {
@@ -108,88 +108,89 @@ fn table_headers(table_html: &str) -> Vec<String> {
         .collect()
 }
 
-/// Parse `/schedule/<term_id>/<query>` HTML into normalized class offerings.
-pub fn parse_schedule_html(html: &str) -> Result<Vec<ClassOffering>, PortError> {
-    if !html.to_ascii_lowercase().contains("<table") {
+fn find_table_rows(
+    html: &str,
+    kind: &str,
+    header_label: &str,
+    empty_phrase: &str,
+    min_cols: usize,
+    match_header: fn(&str) -> bool,
+) -> Result<Vec<Vec<String>>, PortError> {
+    let lower = html.to_ascii_lowercase();
+    if !lower.contains("<table") {
         return Err(PortError::SchemaDrift {
-            detail: "schedule response contained no <table>".into(),
+            detail: format!("{kind} response contained no <table>"),
         });
     }
 
-    let Some(table) = re_table().captures_iter(html).find(|cap| {
-        let headers = table_headers(&cap[1]);
-        headers.iter().any(|h| h.eq_ignore_ascii_case("Class Code"))
-    }) else {
-        // CRS renders an empty state or table without matching rows when no classes match.
-        if html.to_ascii_lowercase().contains("no classes")
-            || html.to_ascii_lowercase().contains("no results")
-        {
+    let Some(table) = re_table()
+        .captures_iter(html)
+        .find(|cap| table_headers(&cap[1]).iter().any(|h| match_header(h)))
+    else {
+        // CRS omits the data table and renders plain text when a query matches zero rows.
+        if lower.contains(empty_phrase) || lower.contains("no results") {
             return Ok(Vec::new());
         }
         return Err(PortError::SchemaDrift {
-            detail: "schedule table with `Class Code` header not found".into(),
+            detail: format!("{kind} table with `{header_label}` header not found"),
         });
     };
 
-    let mut offerings = Vec::new();
-    for tr in re_tr().captures_iter(&table[1]) {
-        let cells = row_cells(&tr[1]);
-        if cells.len() < 9 {
-            continue;
-        }
-        offerings.push(ClassOffering {
-            class_code: cells[0].clone(),
-            class_name: cells[1].clone(),
-            credits: cells[2].clone(),
-            schedule_instructor_mode: cells[3].clone(),
-            remarks: cells[4].clone(),
-            enlisting_unit: cells[5].clone(),
-            slots: cells[6].clone(),
-            demand: cells[7].clone(),
-            restrictions: cells[8].clone(),
-        });
-    }
-    Ok(offerings)
+    Ok(re_tr()
+        .captures_iter(&table[1])
+        .map(|tr| row_cells(&tr[1]))
+        .filter(|cells| cells.len() >= min_cols)
+        .collect())
+}
+
+/// Parse `/schedule/<term_id>/<query>` HTML into normalized class offerings.
+pub fn parse_schedule_html(html: &str) -> Result<Vec<ClassOffering>, PortError> {
+    let rows = find_table_rows(html, "schedule", "Class Code", "no classes", 9, |h| {
+        h.eq_ignore_ascii_case("Class Code")
+    })?;
+    Ok(rows
+        .into_iter()
+        .map(|mut cells| {
+            cells.truncate(9);
+            let mut it = cells.into_iter();
+            ClassOffering {
+                class_code: it.next().unwrap_or_default(),
+                class_name: it.next().unwrap_or_default(),
+                credits: it.next().unwrap_or_default(),
+                schedule_instructor_mode: it.next().unwrap_or_default(),
+                remarks: it.next().unwrap_or_default(),
+                enlisting_unit: it.next().unwrap_or_default(),
+                slots: it.next().unwrap_or_default(),
+                demand: it.next().unwrap_or_default(),
+                restrictions: it.next().unwrap_or_default(),
+            }
+        })
+        .collect())
 }
 
 /// Parse `/course_catalog/index/<query>` HTML into normalized course summaries.
 pub fn parse_course_catalog_html(html: &str) -> Result<Vec<CourseSummary>, PortError> {
-    if !html.to_ascii_lowercase().contains("<table") {
-        return Err(PortError::SchemaDrift {
-            detail: "course catalog response contained no <table>".into(),
-        });
-    }
-
-    let Some(table) = re_table().captures_iter(html).find(|cap| {
-        let headers = table_headers(&cap[1]);
-        headers
-            .iter()
-            .any(|h| h.to_ascii_lowercase().contains("course title"))
-    }) else {
-        if html.to_ascii_lowercase().contains("no courses")
-            || html.to_ascii_lowercase().contains("no results")
-        {
-            return Ok(Vec::new());
-        }
-        return Err(PortError::SchemaDrift {
-            detail: "course catalog table with `Course Title` header not found".into(),
-        });
-    };
-
-    let mut courses = Vec::new();
-    for tr in re_tr().captures_iter(&table[1]) {
-        let cells = row_cells(&tr[1]);
-        if cells.len() < 4 {
-            continue;
-        }
-        courses.push(CourseSummary {
-            code: cells[0].clone(),
-            title: cells[1].clone(),
-            description: cells[2].clone(),
-            offering_unit: cells[3].clone(),
-        });
-    }
-    Ok(courses)
+    let rows = find_table_rows(
+        html,
+        "course catalog",
+        "Course Title",
+        "no courses",
+        4,
+        |h| h.to_ascii_lowercase().contains("course title"),
+    )?;
+    Ok(rows
+        .into_iter()
+        .map(|mut cells| {
+            cells.truncate(4);
+            let mut it = cells.into_iter();
+            CourseSummary {
+                code: it.next().unwrap_or_default(),
+                title: it.next().unwrap_or_default(),
+                description: it.next().unwrap_or_default(),
+                offering_unit: it.next().unwrap_or_default(),
+            }
+        })
+        .collect())
 }
 
 /// Parse `/acadcal_public/index/iCalendar/<term_id>` RFC 5545 `.ics` feed.
@@ -288,13 +289,13 @@ pub fn parse_announcements_html(
             .captures(block)
             .map(|c| clean_text(&c[1]))
             .unwrap_or_default();
-        // Remove the heading/timestamp from body text.
         let body_html = re_h2().replace(block, "");
         let body_html = re_time().replace(&body_html, "");
-        let body = clean_text(&body_html)
+        let cleaned = clean_text(&body_html);
+        let body = cleaned
             .strip_prefix("Posted on:")
             .map(|s| s.trim().to_string())
-            .unwrap_or_else(|| clean_text(&body_html));
+            .unwrap_or(cleaned);
 
         if !title.is_empty() {
             notices.push(CampusNotice {
