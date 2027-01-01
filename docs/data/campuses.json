@@ -1,0 +1,2182 @@
+{
+  "meta": {
+    "title": "UPLink API Explorer",
+    "subtitle": "Browse public APIs and academic systems across all 9 University of the Philippines campuses.",
+    "repoUrl": "https://github.com/jeylordjuls/UPLinkMCP",
+    "branch": "main",
+    "lastResearched": "2027-01-01"
+  },
+  "campuses": [
+    {
+      "slug": "up-diliman",
+      "name": "UP Diliman",
+      "shortName": "UPD",
+      "group": "crs",
+      "system": "UP CRS",
+      "fullSystem": "UP Computerized Registration System",
+      "website": "http://upd.edu.ph/",
+      "portalUrl": "https://crs.upd.edu.ph/",
+      "apiBaseUrl": "https://crs.upd.edu.ph",
+      "apiStyle": "HTML + iCal/TXT/PDF/XLSX",
+      "stack": "Nginx 1.31.11 · PHP · jQuery 3.7.1",
+      "auth": "crs_session + crs_csrf_cookie (UP Mail / DILNET)",
+      "probeSummary": "No public JSON REST API (/api returns 404 JSON). Rich zero-auth HTML and iCalendar endpoints.",
+      "summary": "Server-rendered registration system exposing deterministic public schedule, course catalog, announcement, and RFC 5545 academic calendar endpoints without authentication.",
+      "notes": [
+        "Observed term_id format: <calendar_type><start_year><term_code>, e.g. 120262 = Second Semester AY 2026-2027.",
+        "Client-side query validation: schedule /^[a-zA-Z0-9\\.\\s]+$/, course_catalog /^[a-zA-Z0-9\\s\\.\\-]+$/.",
+        "Ideal candidate for a read-only, zero-auth first Rust adapter (adapters/upd-crs/)."
+      ],
+      "schemas": [
+        {
+          "title": "/schedule/<term_id>/<query> table columns",
+          "fields": [
+            "Class Code",
+            "Class",
+            "Credits",
+            "Schedule Instructor Mode of Delivery",
+            "Remarks",
+            "Enlisting Unit : Block",
+            "Available Slots / Total Slots",
+            "Demand",
+            "Restrictions"
+          ]
+        },
+        {
+          "title": "/course_catalog/index/<query> table columns",
+          "fields": [
+            "Course code & No.",
+            "Course Title",
+            "Course Description",
+            "Offering Unit"
+          ]
+        },
+        {
+          "title": "/acadcal_public/index/iCalendar/<term_id> VEVENT fields",
+          "fields": [
+            "DTSTAMP",
+            "UID",
+            "DTSTART;VALUE=DATE-TIME",
+            "DTEND;VALUE=DATE-TIME",
+            "SUMMARY",
+            "DESCRIPTION",
+            "CATEGORIES"
+          ]
+        }
+      ],
+      "endpoints": [
+        {
+          "group": "Public Pages",
+          "method": "GET",
+          "path": "/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Login page and active announcements tab"
+        },
+        {
+          "group": "Public Pages",
+          "method": "GET",
+          "path": "/auth/index/announcements",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Public announcements tab"
+        },
+        {
+          "group": "Public Pages",
+          "method": "GET",
+          "path": "/auth/index/events",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Public events tab"
+        },
+        {
+          "group": "Schedules & Catalog",
+          "method": "GET",
+          "path": "/schedule/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Schedule search form, term selector, and A–Z links"
+        },
+        {
+          "group": "Schedules & Catalog",
+          "method": "GET",
+          "path": "/schedule/<term_id>/<query>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Schedule table (e.g. /schedule/120262/CS)"
+        },
+        {
+          "group": "Schedules & Catalog",
+          "method": "GET",
+          "path": "/schedule/mba",
+          "exposure": "public",
+          "status": "307",
+          "contentType": "text/html",
+          "note": "Redirects to / without term/session context"
+        },
+        {
+          "group": "Schedules & Catalog",
+          "method": "GET",
+          "path": "/schedule/spring",
+          "exposure": "public",
+          "status": "307",
+          "contentType": "text/html",
+          "note": "Redirects to / without term/session context"
+        },
+        {
+          "group": "Schedules & Catalog",
+          "method": "GET",
+          "path": "/course_catalog",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Course catalog search form and A–Z index"
+        },
+        {
+          "group": "Schedules & Catalog",
+          "method": "GET",
+          "path": "/course_catalog/index/<query>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Course catalog table matching prefix/course (e.g. CS)"
+        },
+        {
+          "group": "Academic Calendar",
+          "method": "GET",
+          "path": "/acadcal_public/index/advanced/regular",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "FullCalendar view (also mba, msfin, spring)"
+        },
+        {
+          "group": "Academic Calendar",
+          "method": "GET",
+          "path": "/acadcal_public/index/simple/<term_id>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Simple HTML academic calendar"
+        },
+        {
+          "group": "Academic Calendar",
+          "method": "GET",
+          "path": "/acadcal_public/index/iCalendar/<term_id>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/calendar",
+          "note": "RFC 5545 .ics calendar feed (structured)"
+        },
+        {
+          "group": "Academic Calendar",
+          "method": "GET",
+          "path": "/acadcal_public/index/TXT/<term_id>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/plain",
+          "note": "Plain-text academic calendar"
+        },
+        {
+          "group": "Academic Calendar",
+          "method": "GET",
+          "path": "/acadcal_public/index/PDF/<term_id>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/pdf",
+          "note": "PDF academic calendar export"
+        },
+        {
+          "group": "Academic Calendar",
+          "method": "GET",
+          "path": "/acadcal_public/index/XLSX/<term_id>",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "note": "Excel academic calendar export"
+        },
+        {
+          "group": "Info & Policy",
+          "method": "GET",
+          "path": "/about/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "About CRS"
+        },
+        {
+          "group": "Info & Policy",
+          "method": "GET",
+          "path": "/faq",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Frequently Asked Questions"
+        },
+        {
+          "group": "Info & Policy",
+          "method": "GET",
+          "path": "/privacy_notice",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Privacy notice"
+        },
+        {
+          "group": "Auth Forms (Not Called)",
+          "method": "POST",
+          "path": "/auth/login_upmail",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "form-urlencoded",
+          "note": "Initiates Google / UP Mail OAuth (csrf_token)"
+        },
+        {
+          "group": "Auth Forms (Not Called)",
+          "method": "POST",
+          "path": "/auth",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "form-urlencoded",
+          "note": "DILNET login (csrf_token, txt_login, pwd_password)"
+        }
+      ]
+    },
+    {
+      "slug": "up-los-banos",
+      "name": "UP Los Baños",
+      "shortName": "UPLB",
+      "group": "amis",
+      "system": "UPLB AMIS v5.5.6",
+      "fullSystem": "UPLB Academic Management Information System",
+      "website": "http://www.uplb.edu.ph/",
+      "portalUrl": "https://amis.uplb.edu.ph/",
+      "apiBaseUrl": "https://api-amis.uplb.edu.ph",
+      "apiStyle": "JSON REST API",
+      "stack": "Nuxt.js SPA · Cloudflare · JSON REST",
+      "auth": "Session / Bearer via /api/auth/login",
+      "probeSummary": "/api/contents returns 200 OK JSON; /api/get-active-term and /api/auth/user return 401 JSON.",
+      "summary": "Modern Nuxt SPA backed by a JSON REST API. Shares the AMIS contract with UP Baguio, UP Cebu, and UP Tacloban.",
+      "notes": [
+        "Routes below were extracted statically from the public Nuxt entry bundle; authenticated and mutating routes were not invoked.",
+        "read_only mode must omit all POST/PUT/DELETE routes (enlistment, consent, profile updates).",
+        "41+ additional /api/admins/* and /api/super_admins/* routes exist in the bundle (out of scope)."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "Auth",
+          "method": "POST",
+          "path": "/api/auth/login",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Authenticate user"
+        },
+        {
+          "group": "Auth",
+          "method": "POST",
+          "path": "/api/auth/logout",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "End session"
+        },
+        {
+          "group": "Auth",
+          "method": "GET",
+          "path": "/api/auth/user",
+          "exposure": "auth",
+          "status": "401",
+          "contentType": "application/json",
+          "note": "Current authenticated user"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/contents",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Public announcements/content (verified 200 OK)"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/get-active-term",
+          "exposure": "auth",
+          "status": "401",
+          "contentType": "application/json",
+          "note": "Active academic term"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/course-offerings",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Class/course offerings"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Course catalog"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/curriculums",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Degree curriculums"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/degree",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Degrees"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/programs",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Academic programs"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/grade-types",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Grade scale/types"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/teaching-models",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Delivery/teaching modes"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-features",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Feature window flags"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-features/<feature_name>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Single feature window"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-feature-dates",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Feature window dates"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/student-info",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Authenticated student info"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/student-terms",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enrolled terms for student"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/faculties",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Faculty listing"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "POST",
+          "path": "/api/vee-validate",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Form validation helper"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-details",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student profile details"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student courses"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/enlistments",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student enlistments"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/grades",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student grades"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/overall-gwa",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Overall GWA"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/billing-summary",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Billing summary"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/preview-unofficial-fees/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Unofficial fee preview"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/generate-form-5/<term_id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "Generate Form 5"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/consent-of-instructors",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "COI requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/departmental-consent",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Departmental consent"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/ocs-consent",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "OCS consent"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-ocs-proof/pdf/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "OCS proof PDF"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/prerogative-enrollments",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Prerogative enrollments"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/coursework-list",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Coursework list"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/plan-of-courseworks",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Plan of coursework"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/plan-of-coursework-requests",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Plan of coursework requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-coursework-related-data",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Coursework metadata"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/masrequest",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Mentor assignment requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/mastxns",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Mentor assignment transactions"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/requested-mentors",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Requested mentors"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "GET",
+          "path": "/api/faculties/get-classes",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Assigned classes"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "GET",
+          "path": "/api/faculties/complete-set-results",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "SET results"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "PUT",
+          "path": "/api/faculties/consent-of-instructors/",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Update COI request (mutating)"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "PUT",
+          "path": "/api/faculties/enlistment-requests/",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Update enlistment request (mutating)"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "POST",
+          "path": "/api/faculties/mastxns",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Create mentor transaction (mutating)"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "GET",
+          "path": "/api/users/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Read user profile"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "PUT",
+          "path": "/api/users/update-profile-info/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Update profile info (mutating)"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "PUT",
+          "path": "/api/users/update-additional-info/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Update additional info (mutating)"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "PUT",
+          "path": "/api/users/update-address-contact/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Update address & contact (mutating)"
+        },
+        {
+          "group": "Faculty & Profile",
+          "method": "PUT",
+          "path": "/api/users/update-student-id-info/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Update student ID info (mutating)"
+        }
+      ]
+    },
+    {
+      "slug": "up-baguio",
+      "name": "UP Baguio",
+      "shortName": "UPB",
+      "group": "amis",
+      "system": "UPB AMIS",
+      "fullSystem": "UPB Academic Management Information System",
+      "website": "http://www.upb.edu.ph/",
+      "portalUrl": "https://amis.upb.edu.ph/",
+      "apiBaseUrl": "https://api.amis.upb.edu.ph",
+      "apiStyle": "JSON REST API",
+      "stack": "Nuxt.js SPA · Nginx · JSON REST",
+      "auth": "Session / Bearer via /api/auth/login",
+      "probeSummary": "/api/contents returns 200 OK JSON; /api/auth/user returns 401 JSON; /api returns 404 JSON.",
+      "summary": "Shares the AMIS Nuxt + JSON REST platform with UPLB, UP Cebu, and UP Tacloban, with a slightly smaller entry bundle.",
+      "notes": [
+        "No /api/get-active-term, /api/grade-types, /api/teaching-models, /api/students/overall-gwa, /api/students/billing-summary, /api/students/enlistments, or /api/students/generate-form-5/ observed in the entry bundle.",
+        "Includes GET /api/students/programs/<id> not seen on UPLB.",
+        "Use a shared adapters/amis/ crate with per-campus capability flags."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "Auth",
+          "method": "POST",
+          "path": "/api/auth/login",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Authenticate user"
+        },
+        {
+          "group": "Auth",
+          "method": "POST",
+          "path": "/api/auth/logout",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "End session"
+        },
+        {
+          "group": "Auth",
+          "method": "GET",
+          "path": "/api/auth/user",
+          "exposure": "auth",
+          "status": "401",
+          "contentType": "application/json",
+          "note": "Current authenticated user"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/contents",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Public announcements/content (verified 200 OK)"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/course-offerings",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Class/course offerings"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Course catalog"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/curriculums",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Degree curriculums"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/degree",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Degrees"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/programs",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Academic programs"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-features",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Feature window flags"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-features/<feature_name>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Single feature window"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-feature-dates",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Feature window dates"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/student-info",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Authenticated student info"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/student-terms",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enrolled terms for student"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/faculties",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Faculty listing"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "POST",
+          "path": "/api/vee-validate",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Form validation helper"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-details",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student profile details"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student courses"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/programs/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student program details"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/grades",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student grades"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/consent-of-instructors",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "COI requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/departmental-consent",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Departmental consent"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/ocs-consent",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "OCS consent"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-ocs-proof/pdf/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "OCS proof PDF"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/prerogative-enrollments",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Prerogative enrollments"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/coursework-list",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Coursework list"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/plan-of-courseworks",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Plan of coursework"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/plan-of-coursework-requests",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Plan of coursework requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-coursework-related-data",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Coursework metadata"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/masrequest",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Mentor assignment requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/mastxns",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Mentor assignment transactions"
+        }
+      ]
+    },
+    {
+      "slug": "up-cebu",
+      "name": "UP Cebu",
+      "shortName": "UPC",
+      "group": "amis",
+      "system": "UP Cebu AMIS v2.1.1",
+      "fullSystem": "UP Cebu Academic Management Information System",
+      "website": "http://upcebu.edu.ph/",
+      "portalUrl": "https://amis.upcebu.edu.ph/",
+      "apiBaseUrl": "https://api-amis.upcebu.edu.ph",
+      "apiStyle": "JSON REST API",
+      "stack": "Nuxt.js SPA · Cloudflare · JSON REST",
+      "auth": "Session / Bearer via /api/auth/login (403 unauth)",
+      "probeSummary": "All unauthenticated API probes return 403 Forbidden JSON (stricter gating than UPLB/UPB).",
+      "summary": "Shares the core AMIS REST contract with UPLB, UPB, and UP Tacloban, plus campus-specific UPSCEE endpoints.",
+      "notes": [
+        "All unauthenticated API probes returned 403 JSON (origin/Cloudflare/auth gating).",
+        "Includes /api/students/upscee/* endpoints not observed on UPLB or UPB.",
+        "our.upcebu.edu.ph also links to UPV CRSIS PDF forms for cross-registration."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "Auth",
+          "method": "POST",
+          "path": "/api/auth/login",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Authenticate user"
+        },
+        {
+          "group": "Auth",
+          "method": "POST",
+          "path": "/api/auth/logout",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "End session"
+        },
+        {
+          "group": "Auth",
+          "method": "GET",
+          "path": "/api/auth/user",
+          "exposure": "auth",
+          "status": "403",
+          "contentType": "application/json",
+          "note": "Current authenticated user"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/contents",
+          "exposure": "auth",
+          "status": "403",
+          "contentType": "application/json",
+          "note": "Announcements/content"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/get-active-term",
+          "exposure": "auth",
+          "status": "403",
+          "contentType": "application/json",
+          "note": "Active academic term"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/course-offerings",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Class/course offerings"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Course catalog"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/curriculums",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Degree curriculums"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/degree",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Degrees"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/programs",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Academic programs"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/grade-types",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Grade scale/types"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/teaching-models",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Delivery/teaching modes"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-features",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Feature window flags"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-features/<feature_name>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Single feature window"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/scheduled-feature-dates",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Feature window dates"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/student-info",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Authenticated student info"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/student-terms",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enrolled terms for student"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "GET",
+          "path": "/api/faculties",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Faculty listing"
+        },
+        {
+          "group": "Public & Shared",
+          "method": "POST",
+          "path": "/api/vee-validate",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Form validation helper"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-details",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student profile details"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student courses"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/enlistments",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student enlistments"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/grades",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student grades"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/overall-gwa",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Overall GWA"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/billing-summary",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Billing summary"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/generate-form-5/<term_id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "Generate Form 5"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/consent-of-instructors",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "COI requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/departmental-consent",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Departmental consent"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/ocs-consent",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "OCS consent"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-ocs-proof/pdf/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "OCS proof PDF"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/prerogative-enrollments",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Prerogative enrollments"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/coursework-list",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Coursework list"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/plan-of-courseworks",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Plan of coursework"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/plan-of-coursework-requests",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Plan of coursework requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/student-coursework-related-data",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Coursework metadata"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/masrequest",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Mentor assignment requests"
+        },
+        {
+          "group": "Student",
+          "method": "GET",
+          "path": "/api/students/mastxns",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Mentor assignment transactions"
+        },
+        {
+          "group": "Student (UPSCEE)",
+          "method": "GET",
+          "path": "/api/students/upscee/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "UPSCEE courses (UP Cebu specific)"
+        },
+        {
+          "group": "Student (UPSCEE)",
+          "method": "GET",
+          "path": "/api/students/upscee/questions",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "UPSCEE questions (UP Cebu specific)"
+        }
+      ]
+    },
+    {
+      "slug": "up-tacloban",
+      "name": "UP Tacloban",
+      "shortName": "UPTac",
+      "group": "amis",
+      "system": "AMIS v2 + Moodle",
+      "fullSystem": "AMIS (Nuxt 3) & Moodle LMS",
+      "website": "https://www.uptacloban.edu.ph/",
+      "portalUrl": "https://amis.uptacloban.edu.ph/auth/login",
+      "apiBaseUrl": "https://api.amis.uptacloban.edu.ph",
+      "apiStyle": "JSON REST + Moodle WS",
+      "stack": "Nuxt 3 SPA · Moodle LMS",
+      "auth": "401 JSON on /api/auth/user · Moodle token",
+      "probeSummary": "api.amis.uptacloban.edu.ph/api/auth/user returns 401 JSON; lms.uptacloban.edu.ph Moodle WS active (200 XML).",
+      "summary": "Runs a newer AMIS v2 Nuxt 3 platform (/student/* routes) alongside Moodle LMS with active Web Services REST.",
+      "notes": [
+        "Routes extracted statically from 189 public Nuxt 3 chunks referenced by /_nuxt/CySYlwu4.js; authenticated/mutating routes were not invoked.",
+        "Uses singular /student/* routes (different from UPLB/UPB/UP Cebu /api/students/*) — model as an AMIS API version flag in adapters/amis/.",
+        "lms.uptacloban.edu.ph/webservice/rest/server.php returns 200 XML, confirming active Moodle Web Services."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "Live Probes",
+          "method": "GET",
+          "path": "/api/auth/user",
+          "exposure": "auth",
+          "status": "401",
+          "contentType": "application/json",
+          "note": "Current user (confirms JSON REST API)"
+        },
+        {
+          "group": "Live Probes",
+          "method": "GET",
+          "path": "/api/contents",
+          "exposure": "auth",
+          "status": "404",
+          "contentType": "application/json",
+          "note": "Not exposed on v2 path"
+        },
+        {
+          "group": "Live Probes",
+          "method": "GET",
+          "path": "/api",
+          "exposure": "auth",
+          "status": "403",
+          "contentType": "text/html",
+          "note": "API root gated unauthenticated"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "POST",
+          "path": "/auth/login",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Login route"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/user/profile",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Current user profile"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/users/<id>/photo",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "image/*",
+          "note": "User photo"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/academic-catalog/curriculum-list",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Curriculum list"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/courses",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Courses"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/course-types",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Course types"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/curriculums",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Curriculums"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/curriculums/download/<id>",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "Download curriculum"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/programs",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Academic programs"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/student-types",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student types"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/term-modes",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Term modes"
+        },
+        {
+          "group": "Auth & Catalog (AMIS v2)",
+          "method": "GET",
+          "path": "/term-types",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Term types"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/terms",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enrolled terms"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/student-information",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student profile"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "PUT",
+          "path": "/student/<id>/update-first-login",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "First-login update (mutating)"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/classes",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Class listing"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/my-classes",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enrolled classes"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/enrollments",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enrollments"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "POST",
+          "path": "/student/enrollment/enlistment",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Enlistment (mutating)"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/enrollments/assessment",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Fee assessment"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/enrollments/form5",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/pdf",
+          "note": "Form 5"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/grades-summary",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Grades summary"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/my-accountabilities",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Accountabilities"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/student-accountabilities",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Accountability records"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/student-loans",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "Student loans"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/evaluation/scee",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "SCEE evaluation"
+        },
+        {
+          "group": "Student (AMIS v2)",
+          "method": "GET",
+          "path": "/student/evaluation/set",
+          "exposure": "auth",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "SET evaluation"
+        },
+        {
+          "group": "Moodle LMS (lms.uptacloban.edu.ph)",
+          "method": "GET",
+          "path": "/login/index.php",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Moodle LMS login (lms.uptacloban.edu.ph)",
+          "baseUrl": "https://lms.uptacloban.edu.ph"
+        },
+        {
+          "group": "Moodle LMS (lms.uptacloban.edu.ph)",
+          "method": "GET",
+          "path": "/webservice/rest/server.php",
+          "exposure": "auth",
+          "status": "200",
+          "contentType": "application/xml",
+          "note": "Moodle Web Services REST (requires wstoken)",
+          "baseUrl": "https://lms.uptacloban.edu.ph"
+        }
+      ]
+    },
+    {
+      "slug": "up-visayas",
+      "name": "UP Visayas",
+      "shortName": "UPV",
+      "group": "portals",
+      "system": "UPV CRSIS + WP/Events REST",
+      "fullSystem": "UPV CRSIS (JSP), Document Request & Public WP REST",
+      "website": "https://www.upv.edu.ph/",
+      "portalUrl": "https://crs.upv.edu.ph/",
+      "apiBaseUrl": "https://crs.upv.edu.ph",
+      "apiStyle": "JSP + WP/Events REST",
+      "stack": "JSP (.jsp) · WordPress REST (218 routes)",
+      "auth": "JSP form login (./loginAuthenticate.jsp) · Public WP REST",
+      "probeSummary": "CRSIS JSP pages return 200 OK; www.upv.edu.ph/wp-json/ returns 200 OK JSON (218 routes incl. tribe/events/v1).",
+      "summary": "Combines the JSP-based CRSIS registration and document-request portal with a 218-route public WordPress & Events Calendar REST API.",
+      "notes": [
+        "CRSIS student/faculty login forms post to ./loginAuthenticate.jsp; no public CRSIS JSON REST API observed.",
+        "Document requests are also served at oadrts.upv.edu.ph/ (mirrored at crs.upv.edu.ph/documentrequest/).",
+        "Public news and campus events are available as structured JSON via www.upv.edu.ph/wp-json/."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Portal homepage (ISO-8859-1)"
+        },
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/student/login.jsp",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Student login (form → ./loginAuthenticate.jsp)"
+        },
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/faculty/login.jsp",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Faculty login (form → ./loginAuthenticate.jsp)"
+        },
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/documentrequest/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Document request portal (also oadrts.upv.edu.ph)"
+        },
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/documentrequest/documentRequest.jsp",
+          "exposure": "public",
+          "status": "—",
+          "contentType": "text/html",
+          "note": "Submit document request"
+        },
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/documentrequest/trackDocument.jsp",
+          "exposure": "public",
+          "status": "—",
+          "contentType": "text/html",
+          "note": "Track document request"
+        },
+        {
+          "group": "UPV CRSIS (crs.upv.edu.ph)",
+          "method": "GET",
+          "path": "/views/FAQ/faq-i.html",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "CRSIS FAQ"
+        },
+        {
+          "group": "Public WP REST (www.upv.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "API index (218 routes incl. tribe/events/v1)",
+          "baseUrl": "https://www.upv.edu.ph"
+        },
+        {
+          "group": "Public WP REST (www.upv.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/posts",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "University announcements & news",
+          "baseUrl": "https://www.upv.edu.ph"
+        },
+        {
+          "group": "Public WP REST (www.upv.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/tribe/events/v1/events",
+          "exposure": "public",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "The Events Calendar structured events",
+          "baseUrl": "https://www.upv.edu.ph"
+        },
+        {
+          "group": "LMS (lms.upvisayas.net)",
+          "method": "GET",
+          "path": "/login.php",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "LMS login (action login/index.php)",
+          "baseUrl": "https://lms.upvisayas.net"
+        }
+      ]
+    },
+    {
+      "slug": "up-manila",
+      "name": "UP Manila",
+      "shortName": "UPM",
+      "group": "portals",
+      "system": "OUR Drupal 11 + WP REST",
+      "fullSystem": "OUR Drupal 11, Public WP REST & SAIS",
+      "website": "http://www.upm.edu.ph/",
+      "portalUrl": "https://our.upm.edu.ph/",
+      "apiBaseUrl": "https://our.upm.edu.ph",
+      "apiStyle": "Drupal 11 + WP REST",
+      "stack": "Drupal 11 (lighttpd) · WordPress REST (654 routes)",
+      "auth": "Public HTML/WP REST · SAIS unreachable off-campus",
+      "probeSummary": "our.upm.edu.ph Drupal 11 public routes 200 OK (/jsonapi 404); www.upm.edu.ph/wp-json/ 200 OK (654 routes).",
+      "summary": "Public registrar information is served via Drupal 11 (our.upm.edu.ph) alongside a 654-route WordPress REST API on www.upm.edu.ph. SAIS/portal timed out off-campus.",
+      "notes": [
+        "Drupal JSON:API (/jsonapi) is disabled on our.upm.edu.ph (404), and /grad-statistics is restricted (403).",
+        "cas.upm.edu.ph is the College of Arts and Sciences WordPress site (not a CAS SSO endpoint).",
+        "sais.up.edu.ph and portal.upm.edu.ph timed out from the non-campus probe network."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "OUR homepage"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/acalendar",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Academic calendar"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/announcements",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Registrar announcements"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/our-events",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "OUR events"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/enrollment-information",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Enrollment instructions"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/enrollment-stats",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Enrollment statistics"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/academic-information",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Academic information"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/dl-forms",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Downloadable forms"
+        },
+        {
+          "group": "OUR Drupal 11 (our.upm.edu.ph)",
+          "method": "GET",
+          "path": "/grad-statistics",
+          "exposure": "auth",
+          "status": "403",
+          "contentType": "text/html",
+          "note": "Restricted"
+        },
+        {
+          "group": "Public WP REST (www.upm.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "API index (654 routes)",
+          "baseUrl": "https://www.upm.edu.ph"
+        },
+        {
+          "group": "Public WP REST (www.upm.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/posts",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "University posts & notices",
+          "baseUrl": "https://www.upm.edu.ph"
+        },
+        {
+          "group": "Public WP REST (www.upm.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/pages",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "University pages",
+          "baseUrl": "https://www.upm.edu.ph"
+        }
+      ]
+    },
+    {
+      "slug": "up-open-university",
+      "name": "UP Open University",
+      "shortName": "UPOU",
+      "group": "portals",
+      "system": "MyPortal Moodle + WP REST",
+      "fullSystem": "MyPortal Moodle LMS & Registrar WordPress REST",
+      "website": "https://www.upou.edu.ph/home/",
+      "portalUrl": "https://myportal.upou.edu.ph/",
+      "apiBaseUrl": "https://myportal.upou.edu.ph",
+      "apiStyle": "Moodle WS + WP REST",
+      "stack": "Moodle LMS · WordPress REST (190 routes)",
+      "auth": "Moodle wstoken (/login/token.php) · Public WP REST",
+      "probeSummary": "Moodle WS active (200 XML invalidtoken); registrar.upou.edu.ph/wp-json/ returns 200 OK JSON (190 routes).",
+      "summary": "Distance-learning campus exposing active Moodle Web Services REST on MyPortal plus a 190-route WordPress REST API for registrar notices and calendars.",
+      "notes": [
+        "myportal.upou.edu.ph/webservice/rest/server.php returns Moodle invalidtoken XML — Web Services are enabled.",
+        "registrar.upou.edu.ph/wp-json/ serves 190 routes including wp/v2 posts, pages, and categories without auth.",
+        "Shares the reusable adapters/moodle/ pattern with UP Tacloban and adapters/wp-rest/ with UPV, UPM, and UPMin."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "MyPortal Moodle (myportal.upou.edu.ph)",
+          "method": "GET",
+          "path": "/login/index.php",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Moodle web login"
+        },
+        {
+          "group": "MyPortal Moodle (myportal.upou.edu.ph)",
+          "method": "POST",
+          "path": "/login/token.php",
+          "exposure": "auth",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Moodle token acquisition endpoint"
+        },
+        {
+          "group": "MyPortal Moodle (myportal.upou.edu.ph)",
+          "method": "GET",
+          "path": "/webservice/rest/server.php",
+          "exposure": "auth",
+          "status": "200",
+          "contentType": "application/xml",
+          "note": "Active Moodle WS REST (requires wstoken)"
+        },
+        {
+          "group": "MyPortal Moodle (myportal.upou.edu.ph)",
+          "method": "POST",
+          "path": "/lib/ajax/service.php",
+          "exposure": "auth",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Moodle AJAX service endpoint"
+        },
+        {
+          "group": "Registrar WP REST (registrar.upou.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "API index (190 routes: wp/v2, oembed/1.0, etc.)",
+          "baseUrl": "https://registrar.upou.edu.ph"
+        },
+        {
+          "group": "Registrar WP REST (registrar.upou.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/posts",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Registrar announcements & enrollment notices",
+          "baseUrl": "https://registrar.upou.edu.ph"
+        },
+        {
+          "group": "Registrar WP REST (registrar.upou.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/pages",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Academic calendars, schedules, guides",
+          "baseUrl": "https://registrar.upou.edu.ph"
+        },
+        {
+          "group": "Registrar WP REST (registrar.upou.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/categories",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Taxonomy categories",
+          "baseUrl": "https://registrar.upou.edu.ph"
+        },
+        {
+          "group": "OUR Web Pages (our.upou.edu.ph)",
+          "method": "GET",
+          "path": "/oas/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Online Application System (302 → /oas)",
+          "baseUrl": "https://our.upou.edu.ph"
+        },
+        {
+          "group": "OUR Web Pages (our.upou.edu.ph)",
+          "method": "GET",
+          "path": "/student",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Student portal page",
+          "baseUrl": "https://our.upou.edu.ph"
+        }
+      ]
+    },
+    {
+      "slug": "up-mindanao",
+      "name": "UP Mindanao",
+      "shortName": "UPMin",
+      "group": "portals",
+      "system": "WP/Events REST + Portal",
+      "fullSystem": "UP Mindanao Public WP REST & Student Portal",
+      "website": "https://upmin.edu.ph",
+      "portalUrl": "https://student.upmin.edu.ph/index.php?go=login",
+      "apiBaseUrl": "https://student.upmin.edu.ph",
+      "apiStyle": "WP/Events REST + Portal",
+      "stack": "WordPress REST (337 routes) · Cloudflare",
+      "auth": "Public WP REST · Portal 403 (Cloudflare)",
+      "probeSummary": "upmin.edu.ph/wp-json/ returns 200 OK JSON (337 routes incl. tribe/events/v1); student.upmin.edu.ph returns 403.",
+      "summary": "Public news, academic pages, and structured events are available via a 337-route WordPress & Events Calendar REST API; the student portal is Cloudflare-protected.",
+      "notes": [
+        "upmin.edu.ph/wp-json/ serves wp/v2 and tribe/events/v1 without authentication.",
+        "student.upmin.edu.ph/index.php?go=login returns 403 to automated probes (Cloudflare challenge)."
+      ],
+      "schemas": [],
+      "endpoints": [
+        {
+          "group": "Public WP REST (upmin.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "API index (337 routes incl. tribe/events/v1)",
+          "baseUrl": "https://upmin.edu.ph"
+        },
+        {
+          "group": "Public WP REST (upmin.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/posts",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Campus posts & announcements",
+          "baseUrl": "https://upmin.edu.ph"
+        },
+        {
+          "group": "Public WP REST (upmin.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/pages",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "application/json",
+          "note": "Campus pages",
+          "baseUrl": "https://upmin.edu.ph"
+        },
+        {
+          "group": "Public WP REST (upmin.edu.ph)",
+          "method": "GET",
+          "path": "/wp-json/tribe/events/v1/events",
+          "exposure": "public",
+          "status": "—",
+          "contentType": "application/json",
+          "note": "The Events Calendar structured events",
+          "baseUrl": "https://upmin.edu.ph"
+        },
+        {
+          "group": "Public Web Pages (upmin.edu.ph)",
+          "method": "GET",
+          "path": "/academics/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Academics overview",
+          "baseUrl": "https://upmin.edu.ph"
+        },
+        {
+          "group": "Public Web Pages (upmin.edu.ph)",
+          "method": "GET",
+          "path": "/students/downloads/",
+          "exposure": "public",
+          "status": "200",
+          "contentType": "text/html",
+          "note": "Student forms & downloads",
+          "baseUrl": "https://upmin.edu.ph"
+        },
+        {
+          "group": "Student Portal (student.upmin.edu.ph)",
+          "method": "GET",
+          "path": "/index.php?go=login",
+          "exposure": "auth",
+          "status": "403",
+          "contentType": "text/html",
+          "note": "Cloudflare-protected login page"
+        }
+      ]
+    }
+  ]
+}

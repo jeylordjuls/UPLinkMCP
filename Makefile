@@ -1,6 +1,6 @@
 # UPLinkMCP — build and verification entry points
 
-.PHONY: help all check lock build test lint fmt fmt-check hooks purity specs clean
+.PHONY: help all check lock build test lint fmt fmt-check hooks purity specs pages clean
 
 help:
 	@echo "make check        lock + fmt-check + build + test + lint + domain purity + specs"
@@ -13,6 +13,7 @@ help:
 	@echo "make hooks        install git hooks (pre-commit rustfmt on staged .rs files)"
 	@echo "make purity       assert the domain layer has no I/O, HTTP, or MCP SDK deps"
 	@echo "make specs        specs/ is flat, every leaf has front matter and is in specs/AGENTS.md"
+	@echo "make pages        assemble static GitHub Pages site in dist/pages/"
 	@echo "make clean        remove build artifacts"
 
 all: check
@@ -47,6 +48,9 @@ purity:
 
 specs:
 	./scripts/check-specs.sh
+
+pages:
+	./scripts/build-pages.sh
 
 clean:
 	cargo clean
