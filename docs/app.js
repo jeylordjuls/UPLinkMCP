@@ -206,7 +206,7 @@
       el(
         "section",
         { class: "hero" },
-        el("img", { src: "./branding/logo.svg", alt: "UPLinkMCP Seal", class: "hero-logo" }),
+        el("img", { src: "../branding/logo.svg", alt: "UPLinkMCP Seal", class: "hero-logo" }),
         el(
           "div",
           {},

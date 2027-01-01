@@ -37,6 +37,7 @@ UPLinkMCP GitHub Pages API Explorer (`docs/`).
 
 ## Usage in GitHub Pages
 
-`scripts/build-pages.sh` copies `docs/` and `branding/` into `dist/pages/`, so
-`docs/index.html` references `./branding/tokens.css`, `./branding/logo.svg`, and
-`./branding/favicon.svg` directly without duplicating files.
+`docs/index.html` and `docs/app.js` reference `../branding/` so previewing
+`docs/index.html` directly from the repository works out of the box without
+duplicating files. `scripts/build-pages.sh` copies `docs/` and `branding/` into
+`dist/pages/` and rewrites `../branding/` to `./branding/` for GitHub Pages.
