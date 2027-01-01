@@ -1,18 +1,35 @@
-# UP Mindanao — Student Portal (`student.upmin.edu.ph`)
+# UP Mindanao — Student Portal & Public WP REST
 
-- **Campus website**: [upmin.edu.ph](https://upmin.edu.ph)
-- **Student portal (linked from `upmin.edu.ph`)**: `https://student.upmin.edu.ph/index.php?go=login`
-- **Public JSON REST API?**: **None observed.**
+- **Campus website**: [upmin.edu.ph](https://upmin.edu.ph) (WordPress REST API live behind Cloudflare — 337 routes)
+- **Student portal (linked)**: `https://student.upmin.edu.ph/index.php?go=login` (Cloudflare `403` to automated probes)
 
-## Live Probe Status (Unauthenticated)
+## Live Probe Status
 
-| URL | Status | Notes |
-|---|---|---|
-| `https://upmin.edu.ph/` | `200 OK` | Official website (links to student portal, handbook, downloads) |
-| `https://student.upmin.edu.ph/` | `403 Forbidden` | Blocked/gated to direct unauthenticated curl probe |
-| `https://crs.upmin.edu.ph/` | Unreachable (`ERR`) | Not responding |
-| `https://amis.upmin.edu.ph/` | Unreachable (`ERR`) | Not responding |
+### Public JSON REST API (`upmin.edu.ph/wp-json/`)
 
-## Status & Next Steps
+| Method | Path | Status | Content-Type | Notes |
+|---|---|---|---|---|
+| `GET` | `/wp-json/` | `200 OK` | `application/json; charset=UTF-8` | 337 routes (`wp/v2`, `tribe/events/v1`, `oembed/1.0`, etc.) |
+| `GET` | `/wp-json/wp/v2/posts` | `200 OK` | `application/json; charset=UTF-8` | Public campus posts & announcements |
+| `GET` | `/wp-json/wp/v2/pages` | `200 OK` | `application/json; charset=UTF-8` | Public campus pages |
+| `GET` | `/wp-json/tribe/events/v1/events` | Exposed | `application/json` | The Events Calendar structured events namespace |
 
-- `student.upmin.edu.ph` is reachable at DNS/TLS level but returns `403` to automated probes. Inspect from a normal browser session (without bypassing protections) to identify its stack and any exposed public or student APIs.
+### Public Web Pages (`upmin.edu.ph`)
+
+| Method | Path | Status | Content-Type | Notes |
+|---|---|---|---|---|
+| `GET` | `/academics/` | `200 OK` | `text/html; charset=UTF-8` | Academics overview |
+| `GET` | `/students/downloads/` | `200 OK` | `text/html; charset=UTF-8` | Student forms & downloads |
+
+### Student Portal (`student.upmin.edu.ph`)
+
+| Method | Path | Status | Content-Type | Notes |
+|---|---|---|---|---|
+| `GET` | `/index.php?go=login` | `403 Forbidden` | `text/html; charset=utf-8` | Cloudflare-protected login page |
+
+(Legacy/guessed subdomains `crs.upmin.edu.ph` and `amis.upmin.edu.ph` do not respond.)
+
+## Notes for UPLink Adapter
+
+- Public announcements, pages, and structured events are available via `upmin.edu.ph/wp-json/` (`wp/v2` + `tribe/events/v1`).
+- Authenticated student portal workflows require browser-based inspection of `student.upmin.edu.ph` (respecting Cloudflare protections).

@@ -26,11 +26,11 @@
 | **UP Los Baños** | UPLB AMIS v5.5.6 | JSON REST API | `api-amis.uplb.edu.ph/api` ([notes](learning/up-los-banos/apis.md)) |
 | **UP Baguio** | UPB AMIS | JSON REST API | `api.amis.upb.edu.ph/api` ([notes](learning/up-baguio/apis.md)) |
 | **UP Cebu** | UP Cebu AMIS v2.1.1 | JSON REST API | `api-amis.upcebu.edu.ph/api` ([notes](learning/up-cebu/apis.md)) |
-| **UP Tacloban** | AMIS (Nuxt 3) | JSON REST API | `api.amis.uptacloban.edu.ph/api` ([notes](learning/up-tacloban/apis.md)) |
-| **UP Visayas** | UPV CRSIS | JSP web app | Portal login + document requests ([notes](learning/up-visayas/apis.md)) |
-| **UP Manila** | SAIS / UPM Portal | PeopleSoft | Unreachable during initial probe ([notes](learning/up-manila/apis.md)) |
-| **UP Open University** | MyPortal | Moodle LMS | WordPress registrar + Moodle ([notes](learning/up-open-university/apis.md)) |
-| **UP Mindanao** | Student Portal | PHP portal | `403` to automated probes ([notes](learning/up-mindanao/apis.md)) |
+| **UP Tacloban** | AMIS v2 + Moodle | JSON REST + Moodle WS | `401` JSON API (`/student/*`) + active Moodle WS ([notes](learning/up-tacloban/apis.md)) |
+| **UP Visayas** | UPV CRSIS + WP REST | JSP + WP/Events REST | CRSIS portal + 218-route WP/Events API ([notes](learning/up-visayas/apis.md)) |
+| **UP Manila** | OUR Drupal 11 + WP REST | Drupal 11 + WP REST | Public OUR pages + 654-route WP API; SAIS unreachable ([notes](learning/up-manila/apis.md)) |
+| **UP Open University** | MyPortal + Registrar | Moodle WS + WP REST | Active Moodle WS + 190-route WP API ([notes](learning/up-open-university/apis.md)) |
+| **UP Mindanao** | UPMin WP + Portal | WP/Events REST + Portal | 337-route WP/Events API; Cloudflare-gated portal ([notes](learning/up-mindanao/apis.md)) |
 
 Four campuses (**UPLB, UP Baguio, UP Cebu, UP Tacloban**) share the **AMIS** platform, meaning one parameterized adapter can serve all four. **UP Diliman CRS** exposes deterministic public schedules, catalogs, and RFC 5545 `.ics` calendars with zero auth.
 

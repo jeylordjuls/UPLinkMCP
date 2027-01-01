@@ -4,7 +4,7 @@
   const GROUPS = [
     { id: "crs", label: "Public HTTP — CRS" },
     { id: "amis", label: "REST API — AMIS" },
-    { id: "other", label: "Other / Pending" },
+    { id: "portals", label: "LMS & Web Portals" },
   ];
 
   const FILTERS = [
@@ -163,7 +163,7 @@
 
   function renderEndpointGroup(groupName, endpoints, campus) {
     const rows = endpoints.map((ep) => {
-      const fullUrl = `${campus.apiBaseUrl}${ep.path}`;
+      const fullUrl = `${ep.baseUrl || campus.apiBaseUrl}${ep.path}`;
       const badges = [
         el("span", { class: `badge ${ep.exposure === "public" ? "badge-public" : "badge-auth"}`, text: ep.exposure === "public" ? "Public" : "Auth/Gated" }),
       ];
@@ -259,7 +259,7 @@
         el(
           "ul",
           {},
-          el("li", { text: "Four campuses (UPLB, UP Baguio, UP Cebu, UP Tacloban) share the AMIS Nuxt + JSON REST platform — one parameterized adapters/amis/ crate can cover all four." }),
+          el("li", { text: "Four campuses (UPLB, UP Baguio, UP Cebu, UP Tacloban) share AMIS; two (UPOU, UP Tacloban) expose Moodle Web Services; four (UPOU, UPV, UPM, UPMin) expose public WordPress REST APIs." }),
           el("li", { text: "UP Diliman CRS exposes deterministic zero-auth HTML and RFC 5545 .ics academic calendar endpoints — ideal for a read-only first adapter (adapters/upd-crs/)." }),
           el("li", { text: "All findings come from read-only inspection of public pages and public frontend bundles; authenticated and mutating endpoints were not called." })
         )
