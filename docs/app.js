@@ -167,8 +167,6 @@
         )
       );
     }
-
-    document.getElementById("sidebar-meta").textContent = `Researched ${state.data.meta.lastResearched} · Read-only`;
   }
 
   function renderEndpointGroup(groupName, endpoints, campus) {
