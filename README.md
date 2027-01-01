@@ -17,9 +17,9 @@
 
 ## Overview
 
-**UPLinkMCP** ships **one thin STDIO MCP binary per UP campus** (`servers/uplink-<campus>/`) backed by shared platform adapters (`adapters/<platform>/`), a single pinned `rmcp` harness (`mcp-kit/`), and a pure domain/ports core (`uplink-core`). Tool names are **unprefixed** (`course_search`, `schedule_list`, `calendar_list_events`, `announcements_list`) because each server instance targets one campus.
+**UPLinkMCP** provides lightweight, per-campus MCP servers built on shared Rust libraries so each UP campus can connect cleanly to AI assistants without duplicating logic.
 
-The first server — **`uplink-upd` (UP Diliman)** — is **built and ready to use** with zero authentication required.
+The first server — **UP Diliman (`uplink-upd`)** — is ready to use today with public, no-login academic data.
 
 > [!NOTE]
 > Unofficial community project — not affiliated with or endorsed by the University of the Philippines. Research notes come from read-only inspection of public web pages and public frontend bundles; no credentials, session cookies, or student PII are stored in this repository.
