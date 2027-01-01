@@ -2,9 +2,9 @@
   "use strict";
 
   const GROUPS = [
-    { id: "crs", label: "CRS · Public Schedules", hint: "No-auth HTML, catalog & iCal" },
-    { id: "amis", label: "AMIS · REST API", hint: "Shared Nuxt + JSON REST platform" },
-    { id: "portals", label: "Moodle, CRSIS & Web APIs", hint: "LMS, registrar & WordPress REST" },
+    { id: "crs", label: "CRS · Public Schedules", short: "CRS", hint: "No-auth HTML, catalog & iCal" },
+    { id: "amis", label: "AMIS · REST API", short: "AMIS", hint: "Shared Nuxt + JSON REST platform" },
+    { id: "portals", label: "Moodle, CRSIS & Web APIs", short: "Portals & CMS", hint: "LMS, registrar & WordPress REST" },
   ];
 
   const FILTERS = [
@@ -19,6 +19,7 @@
   const state = {
     data: null,
     filter: "all",
+    overviewGroup: "all",
     query: "",
     activeSlug: null,
   };
@@ -51,13 +52,30 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
   }
 
-  async function copyText(text, label) {
+  async function copyText(text, label, button) {
     try {
       await navigator.clipboard.writeText(text);
       showToast(`Copied ${label}`);
+      if (button) {
+        const original = button.dataset.label || button.textContent;
+        button.dataset.label = original;
+        button.textContent = "Copied ✓";
+        button.classList.add("copied");
+        clearTimeout(button._copyTimer);
+        button._copyTimer = setTimeout(() => {
+          button.textContent = original;
+          button.classList.remove("copied");
+        }, 1400);
+      }
     } catch {
       showToast("Copy unavailable in this browser context");
     }
+  }
+
+  function makeCopyBtn(text, value, label) {
+    const btn = el("button", { class: "copy-btn", type: "button", text });
+    btn.addEventListener("click", () => copyText(value, label, btn));
+    return btn;
   }
 
   function applyTheme(theme) {
@@ -118,6 +136,12 @@
     return hay.includes(q);
   }
 
+  function badgeTone(group) {
+    if (group === "amis") return "badge-info";
+    if (group === "crs") return "badge-public";
+    return "badge-auth";
+  }
+
   function renderSidebar() {
     const nav = document.getElementById("sidebar-nav");
     nav.textContent = "";
@@ -132,7 +156,7 @@
       el("span", { text: "Overview" }),
       el("span", { class: "nav-count", text: String(state.data.campuses.length) })
     );
-    nav.append(el("div", { class: "nav-group" }, el("div", { class: "nav-group-label", text: "Explorer" }), overviewLink));
+    nav.append(el("div", { class: "nav-group" }, el("div", { class: "nav-group-head" }, el("div", { class: "nav-group-label", text: "Explorer" })), overviewLink));
 
     for (const grp of GROUPS) {
       const items = state.data.campuses.filter((c) => c.group === grp.id);
@@ -185,7 +209,7 @@
         el("code", { class: "endpoint-path", text: ep.path }),
         el("span", { class: "endpoint-note", text: ep.note }),
         el("div", { class: "endpoint-badges" }, badges),
-        el("button", { class: "copy-btn", type: "button", text: "Copy URL", onClick: () => copyText(fullUrl, ep.path) })
+        makeCopyBtn("Copy URL", fullUrl, ep.path)
       );
     });
 
@@ -205,21 +229,34 @@
   function renderOverview() {
     const main = document.getElementById("main");
     main.textContent = "";
+    const wrap = el("div", { class: "view-enter" });
     const campuses = state.data.campuses;
     const totalEndpoints = campuses.reduce((acc, c) => acc + c.endpoints.length, 0);
     const amisCount = campuses.filter((c) => c.group === "amis").length;
     const publicEndpoints = campuses.reduce((acc, c) => acc + c.endpoints.filter((e) => e.exposure === "public").length, 0);
 
-    main.append(
+    wrap.append(
       el(
         "section",
         { class: "hero" },
-        el("img", { src: "../branding/logo.svg", alt: "UPLink", class: "hero-logo" }),
+        el("div", { class: "eyebrow" }, el("span", { class: "eyebrow-dot" }), `${campuses.length} Campuses · ${totalEndpoints} Routes`),
+        el("h1", { text: state.data.meta.title }),
+        el("p", { text: state.data.meta.subtitle }),
         el(
           "div",
-          {},
-          el("h1", { text: state.data.meta.title }),
-          el("p", { text: state.data.meta.subtitle })
+          { class: "hero-actions" },
+          el("a", { class: "btn btn-primary", href: "#/up-diliman", text: "Explore UP Diliman →" }),
+          el("button", {
+            class: "btn",
+            type: "button",
+            text: "Browse AMIS APIs",
+            onClick: () => {
+              state.overviewGroup = "amis";
+              render();
+              const sec = document.getElementById("campuses-section");
+              if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            },
+          })
         )
       )
     );
@@ -232,83 +269,153 @@
           if (matchesQuery(ep, c, q)) matches.push({ campus: c, ep });
         }
       }
-      main.append(el("h2", { class: "section-title", text: `Search results for "${state.query}" (${matches.length})` }));
+      wrap.append(el("h2", { class: "section-title", style: "margin-bottom:14px;", text: `Search results for "${state.query}" (${matches.length})` }));
       if (!matches.length) {
-        main.append(el("div", { class: "empty-state", text: "No campuses or endpoints match that query." }));
-        return;
+        wrap.append(el("div", { class: "empty-state", text: "No campuses or endpoints match that query." }));
+      } else {
+        const byCampus = new Map();
+        for (const m of matches) {
+          if (!byCampus.has(m.campus.slug)) byCampus.set(m.campus.slug, { campus: m.campus, items: [] });
+          byCampus.get(m.campus.slug).items.push(m.ep);
+        }
+        for (const { campus, items } of byCampus.values()) {
+          wrap.append(renderEndpointGroup(`${campus.name} — ${campus.system}`, items, campus));
+        }
       }
-      const byCampus = new Map();
-      for (const m of matches) {
-        if (!byCampus.has(m.campus.slug)) byCampus.set(m.campus.slug, { campus: m.campus, items: [] });
-        byCampus.get(m.campus.slug).items.push(m.ep);
-      }
-      for (const { campus, items } of byCampus.values()) {
-        main.append(renderEndpointGroup(`${campus.name} — ${campus.system}`, items, campus));
-      }
+      main.append(wrap);
       return;
     }
 
-    main.append(
+    wrap.append(
       el(
         "section",
-        { class: "stats-grid" },
-        el("div", { class: "stat-card" }, el("div", { class: "stat-value", text: String(campuses.length) }), el("div", { class: "stat-label", text: "UP Campuses Mapped" })),
-        el("div", { class: "stat-card" }, el("div", { class: "stat-value", text: String(amisCount) }), el("div", { class: "stat-label", text: "Shared AMIS Campuses" })),
-        el("div", { class: "stat-card" }, el("div", { class: "stat-value", text: String(publicEndpoints) }), el("div", { class: "stat-label", text: "Public Endpoints" })),
-        el("div", { class: "stat-card" }, el("div", { class: "stat-value", text: String(totalEndpoints) }), el("div", { class: "stat-label", text: "Total Cataloged Routes" }))
+        { class: "stats-strip" },
+        el("div", { class: "stat-item" }, el("span", { class: "stat-value", text: String(campuses.length) }), el("span", { class: "stat-label", text: "UP Campuses" }), el("span", { class: "stat-sub", text: "All constituent units" })),
+        el("div", { class: "stat-item" }, el("span", { class: "stat-value", text: String(amisCount) }), el("span", { class: "stat-label", text: "Shared AMIS" }), el("span", { class: "stat-sub", text: "UPLB, UPB, Cebu, Tacloban" })),
+        el("div", { class: "stat-item" }, el("span", { class: "stat-value", text: String(publicEndpoints) }), el("span", { class: "stat-label", text: "Public Endpoints" }), el("span", { class: "stat-sub", text: "No auth required" })),
+        el("div", { class: "stat-item" }, el("span", { class: "stat-value", text: String(totalEndpoints) }), el("span", { class: "stat-label", text: "Total Routes" }), el("span", { class: "stat-sub", text: "Verified from public assets" }))
       )
     );
 
-    main.append(
+    const visibleCampuses = state.overviewGroup === "all" ? campuses : campuses.filter((c) => c.group === state.overviewGroup);
+    const tabs = [
+      { id: "all", label: `All (${campuses.length})` },
+      ...GROUPS.map((g) => ({
+        id: g.id,
+        label: `${g.short} (${campuses.filter((c) => c.group === g.id).length})`,
+      })),
+    ];
+
+    wrap.append(
       el(
         "div",
-        { class: "callout" },
-        el("h2", { text: "Architectural Takeaways for UPLink" }),
+        { id: "campuses-section", class: "section-bar" },
+        el("h2", { class: "section-title", text: "Campuses" }),
         el(
-          "ul",
-          {},
-          el("li", { text: "Four campuses (UPLB, UP Baguio, UP Cebu, UP Tacloban) share AMIS; two (UPOU, UP Tacloban) expose Moodle Web Services; four (UPOU, UPV, UPM, UPMin) expose public WordPress REST APIs." }),
-          el("li", { text: "UP Diliman CRS exposes deterministic zero-auth HTML and RFC 5545 .ics academic calendar endpoints — ideal for a read-only first adapter (adapters/upd-crs/)." }),
-          el("li", { text: "All findings come from read-only inspection of public pages and public frontend bundles; authenticated and mutating endpoints were not called." })
+          "div",
+          { class: "filter-bar" },
+          tabs.map((t) =>
+            el("button", {
+              type: "button",
+              class: `filter-pill${state.overviewGroup === t.id ? " active" : ""}`,
+              text: t.label,
+              onClick: () => {
+                state.overviewGroup = t.id;
+                render();
+              },
+            })
+          )
         )
       )
     );
 
-    main.append(el("h2", { class: "section-title", text: "Campuses" }));
-    main.append(
+    wrap.append(
       el(
         "section",
         { class: "campus-grid" },
-        campuses.map((c) =>
-          el(
+        visibleCampuses.map((c) => {
+          const pubCount = c.endpoints.filter((e) => e.exposure === "public").length;
+          return el(
             "a",
-            { href: `#/${c.slug}`, class: `campus-card group-${c.group}` },
+            { href: `#/${c.slug}`, class: "campus-card" },
             el(
               "div",
               { class: "campus-card-head" },
-              el("div", {}, el("h3", { text: c.name }), el("div", { class: "system-sub", text: c.system })),
-              el("span", { class: `badge ${c.group === "amis" ? "badge-info" : c.group === "crs" ? "badge-public" : "badge-neutral"}`, text: c.apiStyle })
+              el(
+                "div",
+                { style: "min-width:0;" },
+                el("div", { class: "campus-card-title-row" }, el("span", { class: `group-dot group-${c.group}` }), el("h3", { text: c.name })),
+                el("div", { class: "system-sub", text: c.system })
+              ),
+              el("span", { class: `badge ${badgeTone(c.group)}`, text: c.apiStyle })
             ),
             el("p", { text: c.summary }),
             el(
               "div",
               { class: "campus-card-foot" },
-              el("span", { text: `${c.endpoints.length} endpoints` }),
-              el("span", { text: "Explore →" })
+              el("span", { text: `${c.endpoints.length} routes · ${pubCount} public` }),
+              el("span", { class: "campus-card-arrow", text: "Explore →" })
             )
+          );
+        })
+      )
+    );
+
+    wrap.append(
+      el(
+        "section",
+        { class: "takeaways-section" },
+        el("h2", { class: "section-title", text: "Platform Architecture" }),
+        el(
+          "div",
+          { class: "takeaways-grid" },
+          el(
+            "div",
+            { class: "takeaway-card" },
+            el("div", { class: "takeaway-head" }, el("span", { class: "group-dot group-crs" }), "UP Diliman CRS"),
+            el("p", { text: "Deterministic zero-auth HTML tables and RFC 5545 .ics academic calendars — the cleanest target for a read-only first adapter." }),
+            el("span", { class: "takeaway-tag", text: "adapters/upd-crs/" })
+          ),
+          el(
+            "div",
+            { class: "takeaway-card" },
+            el("div", { class: "takeaway-head" }, el("span", { class: "group-dot group-amis" }), "Shared AMIS Platform"),
+            el("p", { text: "UPLB, UP Baguio, UP Cebu, and UP Tacloban run Nuxt + JSON REST backends. One parameterized adapter with version flags can cover all four." }),
+            el("span", { class: "takeaway-tag", text: "adapters/amis/" })
+          ),
+          el(
+            "div",
+            { class: "takeaway-card" },
+            el("div", { class: "takeaway-head" }, el("span", { class: "group-dot group-portals" }), "Moodle & WordPress REST"),
+            el("p", { text: "UPOU and UP Tacloban expose Moodle Web Services; UPOU, UPV, UPM, and UPMin expose public WordPress REST APIs for notices and events." }),
+            el("span", { class: "takeaway-tag", text: "adapters/moodle/ · wp-rest/" })
           )
         )
       )
     );
+
+    main.append(wrap);
   }
 
   function renderCampus(campus) {
     const main = document.getElementById("main");
     main.textContent = "";
-
+    const wrap = el("div", { class: "view-enter" });
     const docUrl = `${state.data.meta.repoUrl}/blob/${state.data.meta.branch}/learning/${campus.slug}/apis.md`;
 
-    main.append(
+
+
+    wrap.append(
+      el(
+        "nav",
+        { class: "breadcrumb", "aria-label": "Breadcrumb" },
+        el("a", { href: "#/", text: "Overview" }),
+        el("span", { text: "/" }),
+        el("span", { text: campus.name })
+      )
+    );
+
+    wrap.append(
       el(
         "section",
         { class: "campus-header" },
@@ -327,17 +434,7 @@
         el(
           "div",
           { class: "meta-grid" },
-          el(
-            "div",
-            { class: "meta-item" },
-            el("span", { class: "meta-label", text: "Base URL" }),
-            el(
-              "div",
-              { class: "base-url-bar" },
-              el("span", { text: campus.apiBaseUrl }),
-              el("button", { class: "copy-btn", type: "button", text: "Copy", onClick: () => copyText(campus.apiBaseUrl, "base URL") })
-            )
-          ),
+          el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Base URL" }), el("div", { class: "base-url-bar" }, el("span", { class: "base-url-text", text: campus.apiBaseUrl }), makeCopyBtn("Copy", campus.apiBaseUrl, "base URL"))),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Stack" }), el("span", { class: "meta-value", text: campus.stack })),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Auth" }), el("span", { class: "meta-value", text: campus.auth })),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Unauth Probe" }), el("span", { class: "meta-value", text: campus.probeSummary }))
@@ -346,7 +443,7 @@
     );
 
     if (campus.notes.length) {
-      main.append(
+      wrap.append(
         el(
           "div",
           { class: "callout" },
@@ -356,28 +453,34 @@
       );
     }
 
-    main.append(
+    const q = state.query.trim().toLowerCase();
+    const filtered = campus.endpoints.filter((ep) => matchesFilter(ep, state.filter) && matchesQuery(ep, campus, q));
+
+    wrap.append(
       el(
         "div",
-        { class: "filter-bar" },
-        FILTERS.map((f) =>
-          el("button", {
-            type: "button",
-            class: `filter-pill${state.filter === f.id ? " active" : ""}`,
-            text: f.label,
-            onClick: () => {
-              state.filter = f.id;
-              render();
-            },
-          })
-        )
+        { class: "endpoint-toolbar" },
+        el(
+          "div",
+          { class: "filter-bar" },
+          FILTERS.map((f) =>
+            el("button", {
+              type: "button",
+              class: `filter-pill${state.filter === f.id ? " active" : ""}`,
+              text: f.label,
+              onClick: () => {
+                state.filter = f.id;
+                render();
+              },
+            })
+          )
+        ),
+        el("span", { class: "endpoint-legend", text: `Showing ${filtered.length} of ${campus.endpoints.length}` })
       )
     );
 
-    const q = state.query.trim().toLowerCase();
-    const filtered = campus.endpoints.filter((ep) => matchesFilter(ep, state.filter) && matchesQuery(ep, campus, q));
     if (!filtered.length) {
-      main.append(el("div", { class: "empty-state", text: "No endpoints match the current filter and search." }));
+      wrap.append(el("div", { class: "empty-state", text: "No endpoints match the current filter and search." }));
     } else {
       const grouped = new Map();
       for (const ep of filtered) {
@@ -385,14 +488,14 @@
         grouped.get(ep.group).push(ep);
       }
       for (const [groupName, eps] of grouped.entries()) {
-        main.append(renderEndpointGroup(groupName, eps, campus));
+        wrap.append(renderEndpointGroup(groupName, eps, campus));
       }
     }
 
     if (campus.schemas.length) {
-      main.append(el("h2", { class: "section-title", style: "margin-top:26px;", text: "Observed Schemas" }));
+      wrap.append(el("h2", { class: "section-title", style: "margin:26px 0 12px;", text: "Observed Schemas" }));
       for (const sc of campus.schemas) {
-        main.append(
+        wrap.append(
           el(
             "div",
             { class: "schema-card" },
@@ -402,6 +505,8 @@
         );
       }
     }
+
+    main.append(wrap);
   }
 
   function render() {
@@ -417,7 +522,7 @@
     state.activeSlug = found ? slug : null;
     state.filter = "all";
     render();
-    document.getElementById("main").scrollTop = 0;
+    window.scrollTo({ top: 0 });
   }
 
   async function init() {
