@@ -1,0 +1,13 @@
+---
+description: Pull request workflow, hygiene, and review readiness rules
+alwaysApply: true
+---
+
+# Pull requests
+
+- **Branch off `main`**: never commit feature or fix work directly to `main`; use `<type>/<short-kebab-description>` branches (for example `feat/schedules-server` or `fix/12-schedule-timezone`).
+- **One logical change per PR**: keep diffs focused on a single boundary or goal; split unrelated refactors into separate PRs.
+- **Conventional Commit title**: follow `.cursor/rules/conventional-commits.mdc` so squash merges keep a clean history (`<type>[optional scope]: <description>`).
+- **Body and verification**: follow `.cursor/skills/create-pr/SKILL.md`. Run `make check` before opening or updating.
+- **Keep contracts and CI in sync**: update `specs/`, `AGENTS.md`, `Makefile`, and `.github/workflows/` in the same PR whenever boundaries, layout, or checks change.
+- **Use `gh`**: this repository is `github.com/jeylordjuls/UPLinkMCP`.

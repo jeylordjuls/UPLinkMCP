@@ -1,0 +1,68 @@
+name: CI
+
+# Matches `make check`. Keep the two in step.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  checks:
+    name: Specs, purity, format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Keep equal to rust-toolchain.toml.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt
+
+      - name: Spec index
+        run: make specs
+
+      - name: Domain purity
+        run: make purity
+
+      - name: cargo fmt
+        run: make fmt-check
+
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    env:
+      # Drop debuginfo in CI tests and lints to cut disk usage, link time, and cache size.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Keep equal to rust-toolchain.toml.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.100.1
+          components: clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Cargo.lock
+        run: make lock
+
+      - name: cargo build
+        run: make build
+
+      - name: cargo test
+        run: make test
+
+      - name: cargo clippy
+        run: make lint

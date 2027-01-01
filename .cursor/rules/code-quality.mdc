@@ -1,0 +1,13 @@
+---
+description: Code quality, error handling, and testing standards
+alwaysApply: true
+---
+
+# Code quality and testing
+
+- **Single source of truth**: avoid duplicating business rules across servers or adapters, or copying contract text across specs; link or route to the owner.
+- **Explicit errors**: surface failures with actionable context and typed/structured errors (`thiserror`); never swallow errors silently or leak raw secrets/tokens in error messages or logs.
+- **Deterministic core tests**: test domain logic and use-cases through fast, isolated unit tests using in-memory fake ports rather than live OS, filesystem, or network dependencies.
+- **Contract tests for adapters**: verify each adapter translates cleanly across its port boundary and handles auth, rate-limit, timeout, and I/O failures gracefully. Adapter tests use temporary directories or mocked HTTP/scripted runners, never live university accounts or services.
+- **No secrets or local paths**: never commit credentials, cookies, tokens, student PII, private keys, or machine-specific absolute paths in code, fixtures, or docs.
+- **Minimal, clear diffs**: avoid unrelated formatting churn or speculative abstractions not justified by an active spec.
