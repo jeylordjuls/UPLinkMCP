@@ -13,8 +13,8 @@ UPLinkMCP GitHub Pages API Explorer (`docs/`).
 | File | Purpose |
 |---|---|
 | `tokens.css` | Canonical CSS custom properties for light and dark themes |
-| `logo.svg` | Sleek circular SVG emblem mirroring the UP 1908 seal colors and geometry |
-| `favicon.svg` | Simplified 64x64 circular SVG favicon for crisp small-size rendering |
+| `logo.svg` | Circular Interlock Chain emblem in UP Maroon, Forest Green, Cream, and Gold |
+| `favicon.svg` | Simplified 64x64 Interlock Chain SVG favicon for crisp small-size rendering |
 
 ## Color Palette
 
