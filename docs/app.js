@@ -61,7 +61,8 @@
         button.dataset.label = original;
         button.textContent = "Copied ✓";
         button.classList.add("copied");
-        setTimeout(() => {
+        clearTimeout(button._copyTimer);
+        button._copyTimer = setTimeout(() => {
           button.textContent = original;
           button.classList.remove("copied");
         }, 1400);
@@ -69,6 +70,12 @@
     } catch {
       showToast("Copy unavailable in this browser context");
     }
+  }
+
+  function makeCopyBtn(text, value, label) {
+    const btn = el("button", { class: "copy-btn", type: "button", text });
+    btn.addEventListener("click", () => copyText(value, label, btn));
+    return btn;
   }
 
   function applyTheme(theme) {
@@ -195,8 +202,6 @@
       if (ep.status && ep.status !== "—") {
         badges.push(el("span", { class: statusBadgeClass(ep.status), text: ep.status }));
       }
-      const btn = el("button", { class: "copy-btn", type: "button", text: "Copy URL" });
-      btn.addEventListener("click", () => copyText(fullUrl, ep.path, btn));
       return el(
         "div",
         { class: "endpoint-row" },
@@ -204,7 +209,7 @@
         el("code", { class: "endpoint-path", text: ep.path }),
         el("span", { class: "endpoint-note", text: ep.note }),
         el("div", { class: "endpoint-badges" }, badges),
-        btn
+        makeCopyBtn("Copy URL", fullUrl, ep.path)
       );
     });
 
@@ -398,8 +403,7 @@
     const wrap = el("div", { class: "view-enter" });
     const docUrl = `${state.data.meta.repoUrl}/blob/${state.data.meta.branch}/learning/${campus.slug}/apis.md`;
 
-    const baseCopyBtn = el("button", { class: "copy-btn", type: "button", text: "Copy" });
-    baseCopyBtn.addEventListener("click", () => copyText(campus.apiBaseUrl, "base URL", baseCopyBtn));
+
 
     wrap.append(
       el(
@@ -430,7 +434,7 @@
         el(
           "div",
           { class: "meta-grid" },
-          el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Base URL" }), el("div", { class: "base-url-bar" }, el("span", { class: "base-url-text", text: campus.apiBaseUrl }), baseCopyBtn)),
+          el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Base URL" }), el("div", { class: "base-url-bar" }, el("span", { class: "base-url-text", text: campus.apiBaseUrl }), makeCopyBtn("Copy", campus.apiBaseUrl, "base URL"))),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Stack" }), el("span", { class: "meta-value", text: campus.stack })),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Auth" }), el("span", { class: "meta-value", text: campus.auth })),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Unauth Probe" }), el("span", { class: "meta-value", text: campus.probeSummary }))
