@@ -1,7 +1,7 @@
-# UPLinkMCP Branding
+# UPLink Branding
 
 Design tokens, color palette, typography, and SVG circular emblem used by the
-UPLinkMCP GitHub Pages API Explorer (`docs/`).
+UPLink GitHub Pages API Explorer (`docs/`, repository `UPLinkMCP`).
 
 > [!NOTE]
 > Unofficial developer documentation styling inspired by the University of the

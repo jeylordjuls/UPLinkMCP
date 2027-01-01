@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "UPLinkMCP API Explorer",
+    "title": "UPLink API Explorer",
     "subtitle": "Read-only research catalog of University of the Philippines campus systems and exposed endpoints.",
     "repoUrl": "https://github.com/jeylordjuls/UPLinkMCP",
     "branch": "main",

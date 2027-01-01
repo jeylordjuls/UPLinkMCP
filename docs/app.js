@@ -206,7 +206,7 @@
       el(
         "section",
         { class: "hero" },
-        el("img", { src: "../branding/logo.svg", alt: "UPLinkMCP Seal", class: "hero-logo" }),
+        el("img", { src: "../branding/logo.svg", alt: "UPLink", class: "hero-logo" }),
         el(
           "div",
           {},
@@ -255,7 +255,7 @@
       el(
         "div",
         { class: "callout" },
-        el("h2", { text: "Architectural Takeaways for UPLinkMCP" }),
+        el("h2", { text: "Architectural Takeaways for UPLink" }),
         el(
           "ul",
           {},
