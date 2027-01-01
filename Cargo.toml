@@ -1,0 +1,22 @@
+[workspace]
+members = [
+    "core",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+authors = ["jeylordjuls"]
+license = "MIT"
+
+[profile.dev]
+opt-level = 0
+# Line tables keep file:line in backtraces while trimming debuginfo size.
+# CI sets CARGO_PROFILE_DEV_DEBUG=0 to drop debuginfo entirely.
+debug = "line-tables-only"
+
+[profile.release]
+opt-level = 3
+# Thin LTO keeps most cross-crate optimization with lower link time and RAM than fat LTO.
+lto = "thin"
+strip = "debuginfo"

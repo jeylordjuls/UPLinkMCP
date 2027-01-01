@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# rustfmt the Rust files being committed, so main stays `cargo fmt --check` clean.
+#
+# Installed by `make hooks` (sets core.hooksPath=.githooks). Bypass once with
+# `git commit --no-verify`.
+#
+# Only the staged version of each staged .rs file is formatted (fed through
+# rustfmt on stdin, which does not follow `mod` declarations), so files outside
+# the commit are never touched.
+#
+# - Fully staged file: formatted in place and re-staged.
+# - File that also has unstaged edits: re-staging would sweep those edits into
+#   the commit, so the hook stops and asks you to format it yourself.
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+files=()
+while IFS= read -r -d '' f; do
+    files+=("$f")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.rs')
+
+[ ${#files[@]} -eq 0 ] && exit 0
+
+if ! command -v rustfmt >/dev/null 2>&1; then
+    echo "pre-commit: rustfmt not found (rustup component add rustfmt), or commit with --no-verify" >&2
+    exit 1
+fi
+
+edition=$(sed -n 's/^edition *= *"\([0-9]*\)".*/\1/p' Cargo.toml | head -n1)
+edition=${edition:-2021}
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+formatted=()
+blocked=()
+for f in "${files[@]}"; do
+    if ! git show ":$f" | rustfmt --edition "$edition" --emit stdout >"$tmp" 2>/dev/null; then
+        echo "pre-commit: rustfmt could not parse $f:" >&2
+        git show ":$f" | rustfmt --edition "$edition" --emit stdout >/dev/null || true
+        exit 1
+    fi
+    if git show ":$f" | cmp -s - "$tmp"; then
+        continue
+    fi
+    if ! git diff --quiet -- "$f"; then
+        blocked+=("$f")
+        continue
+    fi
+    cat "$tmp" >"$f"
+    git add -- "$f"
+    formatted+=("$f")
+done
+
+if [ ${#formatted[@]} -gt 0 ]; then
+    echo "pre-commit: rustfmt reformatted and re-staged:"
+    printf '  %s\n' "${formatted[@]}"
+fi
+
+if [ ${#blocked[@]} -gt 0 ]; then
+    echo "pre-commit: these files need rustfmt but also have unstaged changes:" >&2
+    printf '  %s\n' "${blocked[@]}" >&2
+    echo "Run 'cargo fmt --all' and stage the result (or commit with --no-verify)." >&2
+    exit 1
+fi

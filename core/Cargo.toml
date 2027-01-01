@@ -1,0 +1,11 @@
+[package]
+name = "uplink-core"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Pure domain types, validation rules, and port traits for UPLinkMCP (no I/O or async runtime)"
+
+# Domain purity: NO async runtime, NO I/O, NO HTTP, NO MCP SDK.
+# scripts/check-domain-purity.sh enforces this for core/Cargo.toml and
+# core/src/domain/. core/src/ports/ may use futures traits without tokio.

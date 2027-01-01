@@ -1,0 +1,16 @@
+---
+description: Enforce hexagonal architecture (ports and adapters) and boundary separation
+alwaysApply: true
+---
+
+# Hexagonal architecture
+
+Follow [specs/hexagonal-architecture.md](../../specs/hexagonal-architecture.md) across all code and specifications:
+
+- **Dependency direction points strictly inward**: MCP servers / adapters → use-cases → `uplink-core` ports → domain.
+- **Core stays pure**: `uplink-core` holds domain types, validation rules, errors, and port traits. It never imports OS APIs, async runtimes, storage engines, HTTP clients, or MCP SDK crates. `scripts/check-domain-purity.sh` fails `make check` when `core/src/domain/` reaches for I/O.
+- **Ports live in core**: traits shared across servers or expressing domain contracts live in `core/src/ports/`.
+- **Isolate the MCP SDK**: keep `rmcp` pinned inside `mcp-kit/` (never leaked into `core/` or `adapters/`).
+- **Adapters are isolated**: outbound adapters (`adapters/<system>/`) implement ports and never call sibling adapters directly.
+- **Wire in one composition root**: construct concrete adapters and inject them in each `servers/<name>/` binary entrypoint.
+- **Specs follow behaviors**: each behavior or server contract owns one flat leaf in `specs/<name>.md`.

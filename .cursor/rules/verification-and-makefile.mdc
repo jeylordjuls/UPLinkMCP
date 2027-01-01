@@ -1,0 +1,12 @@
+---
+description: Use Makefile targets as canonical local and CI entry points
+alwaysApply: true
+---
+
+# Verification and Makefile parity
+
+- **Run checks through `make`**: use `make check`, `make build`, `make test`, `make lint`, `make fmt-check`, `make purity`, `make specs`, and `make lock` as the standard developer interface.
+- **CI parity**: `.github/workflows/ci.yml` must run the same checks as `make check`. Never add a check to CI without adding it to `make check`, and vice versa. CI runs on `ubuntu-latest`. Dependency auditing lives in `.github/workflows/security.yml`.
+- **Verify after substantive edits**: run `make check` before finishing a task or opening a PR. Use `make test` for fast iteration on Rust tests only.
+- **Never fake results**: report exact commands run and actual exit status; do not silence warnings or disable linters without documenting the reason.
+- **Keep checks self-contained**: default tests and lints run deterministically without live network access, real credentials, elevated OS privileges, or manual setup steps.

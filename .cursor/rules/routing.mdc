@@ -1,0 +1,14 @@
+---
+description: Read the spec index and architecture boundaries before editing this repository
+alwaysApply: true
+---
+
+# Spec routing
+
+Before editing, read [AGENTS.md](../../AGENTS.md) and [specs/AGENTS.md](../../specs/AGENTS.md). Open every leaf spec whose condition matches the change.
+
+Specs are flat files in `specs/` (`specs/<name>.md`, no subfolders). A new behavior or MCP server needs a spec leaf and an entry in `specs/AGENTS.md` before the module that implements it.
+
+Read [`.cursor/skills/spec-authoring/SKILL.md`](../skills/spec-authoring/SKILL.md) when adding or rewriting a spec, and [`.cursor/skills/add-adapter/SKILL.md`](../skills/add-adapter/SKILL.md) when new code needs the filesystem, network, a subprocess, or credential storage.
+
+When a spec and the code disagree, change the code to match the spec, or change the spec first when the intent changed.

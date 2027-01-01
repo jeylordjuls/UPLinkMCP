@@ -1,0 +1,65 @@
+---
+description: Conventional Commits for commit messages, branch names, and pull request titles and descriptions
+alwaysApply: true
+---
+
+# Commits, branches, and pull requests
+
+Follows [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+
+## Commit message
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+- Lowercase type, then an optional `(scope)`, an optional `!`, then `: `.
+- Description: imperative, lowercase start, no trailing period, about 72 characters or fewer.
+- Body starts one blank line after the description and says why, not what.
+- Footers are git trailers (`Refs: #12`, `Reviewed-by: Z`). A token uses `-` for spaces.
+- One logical change per commit. If it fits two types, make two commits.
+
+| Type | Use for |
+|---|---|
+| `feat` | new behavior (MINOR) |
+| `fix` | bug fix (PATCH) |
+| `docs` | docs and specs only |
+| `refactor` | no behavior change |
+| `perf` | faster, same behavior |
+| `test` | tests only |
+| `build` | Cargo, lockfiles, Makefile |
+| `ci` | `.github/` |
+| `style` | formatting only |
+| `chore` | anything else, including `.cursor/` |
+| `revert` | undo a commit; add `Refs: <sha>` |
+
+Scopes are the crates and folders of this repo: `core`, `mcp-kit`, `adapters`, `servers`, `specs`, `scripts`. A change that stays inside one server or adapter may use its name instead (for example `schedules`, `courses`).
+
+Breaking changes — a changed MCP tool name or input/output schema, a port trait in `core/src/ports/`, or a CLI flag / config format: add `!` before the colon or a `BREAKING CHANGE: <description>` footer. The word is uppercase.
+
+## Branch name
+
+`<type>/<short-kebab-description>`, with the same types as above. Add the issue first when there is one: `fix/12-schedule-timezone`.
+
+## Pull request
+
+- Title is a Conventional Commit line, so a squash merge lands a valid message: `feat(mcp-kit): add read-only tool filtering`.
+- Description follows [`.cursor/skills/create-pr/SKILL.md`](../skills/create-pr/SKILL.md) with sections `Summary`, `Changes`, and `Test plan` (the checks you ran, usually `make check`).
+- Mark breaking changes with `!` in the title and a `BREAKING CHANGE:` line in the description.
+- Link issues with `Refs: #n` or `Closes #n`.
+
+```
+# BAD
+Updated stuff
+Add schedule tool
+fix: Fixed the bug.
+
+# GOOD
+feat(core): add schedule domain model and validation
+fix(mcp-kit): reject unknown tool arguments instead of ignoring them
+ci: run clippy on ubuntu-latest
+```
