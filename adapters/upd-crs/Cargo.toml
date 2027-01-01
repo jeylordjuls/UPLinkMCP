@@ -1,0 +1,18 @@
+[package]
+name = "uplink-adapter-upd-crs"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Read-only UP Diliman CRS adapter (HTML schedules/catalog/announcements + RFC 5545 iCalendar)"
+
+[dependencies]
+uplink-core = { workspace = true }
+reqwest = { workspace = true }
+tokio = { workspace = true }
+regex = { workspace = true }
+percent-encoding = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

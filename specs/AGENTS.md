@@ -25,6 +25,10 @@ Specs are **flat**: every leaf is `specs/<name>.md`. Do not add subfolders.
   - Condition: adding crates, directories, or changing workspace membership
   - Signals: `Cargo.toml`, workspace, crate, folder structure
 
+- **Campus MCP architecture** — [`campus-mcp-architecture.md`](campus-mcp-architecture.md)
+  - Condition: adding or changing a campus binary, platform adapter, error code, or Phase 1 tool contract
+  - Signals: `uplink-upd`, `upd-crs`, `servers/`, `adapters/`, `UPLINK_`, `course_search`, `schedule_list`, `calendar_list_events`, `announcements_list`
+
 ## MCP
 
 - **MCP conventions** — [`mcp-conventions.md`](mcp-conventions.md)

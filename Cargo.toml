@@ -1,6 +1,9 @@
 [workspace]
 members = [
     "core",
+    "mcp-kit",
+    "adapters/upd-crs",
+    "servers/uplink-upd",
 ]
 resolver = "2"
 
@@ -8,6 +11,21 @@ resolver = "2"
 edition = "2021"
 authors = ["jeylordjuls"]
 license = "MIT"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "system-proxy", "charset"] }
+regex = "1"
+percent-encoding = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uplink-core = { path = "core" }
+uplink-mcp-kit = { path = "mcp-kit" }
+uplink-adapter-upd-crs = { path = "adapters/upd-crs" }
 
 [profile.dev]
 opt-level = 0

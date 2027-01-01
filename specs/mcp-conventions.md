@@ -1,8 +1,10 @@
 ---
 title: MCP Conventions
-status: proposed
+status: built (phase 1)
 owner: jeylordjuls
-source_anchors: []
+source_anchors:
+  - mcp-kit/src/
+  - servers/uplink-upd/src/main.rs
 ---
 
 ## Summary
