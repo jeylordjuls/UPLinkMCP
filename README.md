@@ -17,7 +17,7 @@
 
 ## Overview
 
-**UPLink** (repository `UPLinkMCP`) ships **one thin STDIO MCP binary per UP campus** (`servers/uplink-<campus>/`) backed by shared platform adapters (`adapters/<platform>/`), a single pinned `rmcp` harness (`mcp-kit/`), and a pure domain/ports core (`uplink-core`). Tool names are **unprefixed** (`course_search`, `schedule_list`, `calendar_list_events`, `announcements_list`) because each server instance targets one campus.
+**UPLinkMCP** ships **one thin STDIO MCP binary per UP campus** (`servers/uplink-<campus>/`) backed by shared platform adapters (`adapters/<platform>/`), a single pinned `rmcp` harness (`mcp-kit/`), and a pure domain/ports core (`uplink-core`). Tool names are **unprefixed** (`course_search`, `schedule_list`, `calendar_list_events`, `announcements_list`) because each server instance targets one campus.
 
 The first server — **`uplink-upd` (UP Diliman)** — is **built and ready to use** with zero authentication required.
 
