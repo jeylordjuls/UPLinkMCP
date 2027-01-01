@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Enforces the domain-purity rule from specs/hexagonal-architecture.md:
-#
-#   "When a dependency on an I/O, async runtime, HTTP, or MCP SDK crate appears
-#    in core/Cargo.toml or core/src/domain/, make check fails."
-#
-# Two checks:
+# Enforces hexagonal architecture fitness functions:
 #   1. uplink-core declares no runtime/IO/HTTP/MCP SDK dependency
 #   2. no module under core/src/domain/ imports a forbidden module
+#   3. only mcp-kit/Cargo.toml may declare rmcp directly
+#   4. no adapter crate under adapters/ may depend on a sibling adapter
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -34,8 +31,25 @@ while IFS= read -r file; do
   done
 done < <(find core/src/domain -name "*.rs" 2>/dev/null)
 
+echo "Checking rmcp is isolated to mcp-kit/..."
+while IFS= read -r m; do
+  [ "$m" = "mcp-kit/Cargo.toml" ] && continue
+  if grep -qE "^[[:space:]]*rmcp[[:space:]]*=" "$m"; then
+    echo "FAIL: $m declares rmcp directly (must depend on uplink-mcp-kit)"
+    status=1
+  fi
+done < <(find . -mindepth 2 -name "Cargo.toml" -not -path "./target/*" | sed 's|^\./||')
+
+echo "Checking adapters do not depend on sibling adapters..."
+while IFS= read -r m; do
+  if grep -qE "^[[:space:]]*uplink-adapter-" "$m"; then
+    echo "FAIL: $m depends on a sibling adapter crate"
+    status=1
+  fi
+done < <(find adapters -mindepth 2 -name "Cargo.toml" 2>/dev/null)
+
 if [ $status -eq 0 ]; then
-  echo "OK: domain purity check passed"
+  echo "OK: domain purity & boundary checks passed"
 fi
 
 exit $status

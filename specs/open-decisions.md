@@ -1,34 +1,32 @@
 ---
 title: Open Decisions
-status: draft
+status: active
 owner: jeylordjuls
-source_anchors: []
+source_anchors:
+  - specs/campus-mcp-architecture.md
 ---
 
 ## Summary
 
-Unresolved architectural and product decisions. Until a decision is finalized,
-implementations follow the stated assumption.
+Architectural and product decisions. Resolved items link to their owning spec.
 
 ## Decisions
 
-### D1 — First MCP server scope
-- **Question**: Which UP academic workflow/service should the first `servers/<name>` crate target?
-- **Assumption**: TBD — author a dedicated `specs/<server>.md` leaf before creating `servers/<name>/`.
+### D1 — First MCP server scope *(resolved)*
+- **Decision**: Phase 1 targets **UP Diliman CRS** via `servers/uplink-upd/` + `adapters/upd-crs/` (zero-auth read-only tools, unprefixed names). See `campus-mcp-architecture.md`.
 
-### D2 — Transports beyond STDIO
-- **Question**: Which servers need Streamable HTTP in addition to STDIO, and what auth/bind rules apply?
-- **Assumption**: Start with STDIO only in `mcp-kit`; bind any future local HTTP transport to loopback by default with explicit opt-in auth.
+### D2 — Transports beyond STDIO *(resolved for v1)*
+- **Decision**: v1 ships **STDIO only** in `mcp-kit/`. Any future local HTTP transport must bind to loopback by default with explicit opt-in auth.
 
-### D3 — Credential and session storage
-- **Question**: How should user credentials/tokens for UP services be supplied and stored (env vars, OS keyring, encrypted file)?
+### D3 — Credential and session storage *(open)*
+- **Question**: How should user credentials/tokens for authenticated UP services (AMIS, Moodle, CRSIS) be supplied and stored (env vars, OS keyring, encrypted file)?
 - **Assumption**: Never persist plaintext credentials on disk or in logs; accept ephemeral runtime configuration behind a `CredentialStore` port until decided.
 
-### D4 — `rmcp` version pin
-- **Question**: Which exact `rmcp` release should `mcp-kit` pin when created?
-- **Assumption**: Pin an exact version (e.g. `=x.y.z`) inside `mcp-kit/Cargo.toml` when scaffolding `mcp-kit`, matching the current audited release at that time.
+### D4 — `rmcp` version pin *(resolved)*
+- **Decision**: Pin `rmcp = "=3.15.0"` exclusively inside `mcp-kit/Cargo.toml`.
 
 ## Related specs
 
+- `campus-mcp-architecture.md`
 - `mcp-conventions.md`
 - `repository-layout.md`

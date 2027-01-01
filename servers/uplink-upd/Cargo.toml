@@ -1,0 +1,17 @@
+[package]
+name = "uplink-upd"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Thin STDIO MCP server for UP Diliman (CRS public schedules, catalog, calendar, and announcements)"
+
+[dependencies]
+uplink-core = { workspace = true }
+uplink-mcp-kit = { workspace = true }
+uplink-adapter-upd-crs = { workspace = true }
+tokio = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }

@@ -1,0 +1,21 @@
+[package]
+name = "uplink-mcp-kit"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Shared MCP STDIO harness for UPLink campus servers (sole crate depending on pinned rmcp)"
+
+[dependencies]
+uplink-core = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# Pinned exactly: the sole crate in the workspace allowed to depend on rmcp.
+rmcp = { version = "=3.15.0", default-features = false, features = [
+    "server",
+    "transport-io",
+] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

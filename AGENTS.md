@@ -8,13 +8,14 @@ workflows, schedules, and student services.
 
 | Area | Status |
 |---|---|
-| Cargo workspace | **built** (skeleton) |
-| `uplink-core` (`core/`) — domain + port traits | **skeleton** |
-| Shared MCP harness (`mcp-kit/`) | planned |
-| Outbound adapters (`adapters/<system>/`) | planned |
-| MCP server binaries (`servers/<name>/`) | planned |
+| Cargo workspace | **built** |
+| `uplink-core` (`core/`) — domain + port traits | **built** |
+| Shared MCP harness (`mcp-kit/`) | **built** (`rmcp = "=3.15.0"`) |
+| UP Diliman CRS adapter (`adapters/upd-crs/`) | **built** (read-only HTML + iCal) |
+| UP Diliman MCP binary (`servers/uplink-upd/`) | **built** (unprefixed STDIO tools) |
+| AMIS / Moodle / WP REST adapters | planned |
 | Specs routing index (`specs/`) | **built** |
-| CI + security workflows (`.github/workflows/`) | **built** |
+| CI + security + Pages workflows (`.github/workflows/`) | **built** |
 
 ## Vocabulary
 
