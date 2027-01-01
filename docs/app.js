@@ -430,7 +430,7 @@
         el(
           "div",
           { class: "meta-grid" },
-          el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Base URL" }), el("div", { class: "base-url-bar" }, el("span", { text: campus.apiBaseUrl }), baseCopyBtn)),
+          el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Base URL" }), el("div", { class: "base-url-bar" }, el("span", { class: "base-url-text", text: campus.apiBaseUrl }), baseCopyBtn)),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Stack" }), el("span", { class: "meta-value", text: campus.stack })),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Auth" }), el("span", { class: "meta-value", text: campus.auth })),
           el("div", { class: "meta-item" }, el("span", { class: "meta-label", text: "Unauth Probe" }), el("span", { class: "meta-value", text: campus.probeSummary }))
