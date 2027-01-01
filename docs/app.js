@@ -2,9 +2,9 @@
   "use strict";
 
   const GROUPS = [
-    { id: "crs", label: "Public HTTP — CRS" },
-    { id: "amis", label: "REST API — AMIS" },
-    { id: "portals", label: "LMS & Web Portals" },
+    { id: "crs", label: "CRS · Public Schedules", hint: "No-auth HTML, catalog & iCal" },
+    { id: "amis", label: "AMIS · REST API", hint: "Shared Nuxt + JSON REST platform" },
+    { id: "portals", label: "Moodle, CRSIS & Web APIs", hint: "LMS, registrar & WordPress REST" },
   ];
 
   const FILTERS = [
@@ -141,7 +141,12 @@
         el(
           "div",
           { class: "nav-group" },
-          el("div", { class: "nav-group-label", text: grp.label }),
+          el(
+            "div",
+            { class: "nav-group-head" },
+            el("div", { class: "nav-group-label", text: grp.label }),
+            el("div", { class: "nav-group-hint", text: grp.hint })
+          ),
           items.map((c) =>
             el(
               "a",
@@ -150,7 +155,12 @@
                 class: `nav-item${state.activeSlug === c.slug ? " active" : ""}`,
                 onClick: closeDrawer,
               },
-              el("span", { text: c.name }),
+              el(
+                "div",
+                { class: "nav-item-text" },
+                el("span", { class: "nav-item-name", text: c.name }),
+                el("span", { class: "nav-item-sub", text: c.system })
+              ),
               el("span", { class: "nav-count", text: String(c.endpoints.length) })
             )
           )
